@@ -43,7 +43,7 @@ The author precises that those measures were made by testing the engines on 2201
 ### How to reproduce the results
 
 1. **Requirements**
-  #### OS & Hardware
+   #### OS & Hardware
 - Linux x86_64 (Fedora), CPU, and NVIDIA GeForce MX350 GPU (2 GB VRAM).
 - `Toby 2.0 Accurate` mode (the author's NVIDIA "full" version) requires at least 4 to 8 GB of VRAM (RTX 30xx or newer), so it cannot be used on this machine.
 - The computation is long: about 150,000 positions for 2,201 games, i.e. several hours to several days depending on the mode and the Stockfish judge's budget.
