@@ -65,17 +65,17 @@
 
 ### Reproduced results
 
-*Comparer vos résultats avec les tableaux/graphiques de `toby.tribychess.org.html` et `Toby-full/Toby/docs/METHOD.md` et commenter dans vos propres mots.*
+*Comparer vos résultats avec les tableaux/graphiques de **Toby 2.0** (`toby.tribychess.org.html` et `img/toby2_top1_ll.png`, `img/toby2_blunders_2600.png`) et, pour les métriques non publiées sur le site v2 (WDL & en ligne), avec **Toby 1.0** (`Toby-full/Toby/docs/METHOD.md`).*
 
-| Result (table/figure of the paper) | Original | Reproduced (Standard, 93 games / 930 pos) | Comment |
+| Result (table/figure of the study) | Original (source exacte) | Reproduced (Toby 2.0 Standard, demi-coups 20–99) | Comment |
 |---|---|---|---|
-| Classical OTB Top-1 (`Toby 2` vs `Maia-3`) | 65.8% vs 58.7% (Accurate, `toby.tribychess.org`) | **63.5% [60.5; 66.6]** vs **50.6%** | *À commenter* |
-| Classical OTB Log-likelihood (`Toby 2` vs `Maia-3`) | -0.97 vs -1.20 | **-1.162** vs **-1.438** | *À commenter* |
-| Classical Blunders `<2600` | 1.7% (Accurate) / 1.9% (Standard) vs 2.1% (Real) | **7.5%** (Toby 2) vs **6.3%** (Real) vs **15.3%** (Maia-3) | *À commenter (à noter : demi-coups 20-99 ici vs parties complètes sur le site)* |
-| Classical Blunders `2600+` | 0.6% (Toby 2) vs 0.6% (Real) vs 7.1% (Maia-3) | **0.0%** (Toby 2) vs **0.0%** (Real) vs **5.5%** (Maia-3) | *À commenter* |
-| Classical WDL Calibration | Log-loss 0.715, Gap 0.9 pt (`METHOD.md`) | Log-loss **0.6140**, Mean ES Gap **3.09 pts** | *À commenter* |
-| Online Rapid/Blitz Top-1 (`Toby 2` vs `Maia-3`) | Gain quasi nul en ligne (`METHOD.md` §4.2) | **55.4% [51.6; 58.8]** vs **58.4%** (44 games / 437 pos) | *À commenter* |
-| Online Rapid/Blitz Blunders & WDL | Blunders ~6.9% / Gap 1.3–3.0 pts (`METHOD.md`) | Blunders **9.4%** vs **9.2%** (Real) vs **11.7%** (Maia-3) ; Gap **9.05 pts** | *À commenter* |
+| Classical OTB Top-1 (`Toby 2` vs `Maia-3`) | **65.8%** vs **58.7%** (*Toby 2.0 Accurate, tous coups, `img/toby2_top1_ll.png`*) | **63.5% [60.5; 66.6]** vs **50.6%** (93 parties / 930 pos) | *À commenter (mode Standard vs Accurate + demi-coups 20–99)* |
+| Classical OTB Log-likelihood (`Toby 2` vs `Maia-3`) | **-0.97** vs **-1.20** (*Toby 2.0 Accurate, `img/toby2_top1_ll.png`*) | **-1.162** vs **-1.438** | *À commenter* |
+| Classical Blunders `2600+` | **0.6%** (Toby 2 Acc) vs **0.6%** (Real) vs **7.1%** (Maia-3) (*`img/toby2_blunders_2600.png`*) | **0.0%** (Toby 2 Std) vs **0.0%** (Real) vs **5.5%** (Maia-3) | *À commenter* |
+| Classical Blunders `<2600` | **1.7%** (Toby 2 Acc) / **1.9%** (Toby 2 Std) vs **2.1%** (Real) (*`toby.tribychess.org.html`*) | **7.5%** (Toby 2 Std) vs **6.3%** (Real) vs **15.3%** (Maia-3) | *À commenter (demi-coups 20–99 excluent les ouvertures faciles 1–19)* |
+| Classical WDL Calibration *(réf. Toby 1.0 `METHOD.md`)* | Log-loss **0.7157–0.7884**, Gap **7.4 pts** (*Toby 1.0 `METHOD.md` §5.3*) | Log-loss **0.6140**, Mean ES Gap **3.09 pts** | *À commenter* |
+| Online Rapid/Blitz Top-1 *(réf. Toby 1.0 `METHOD.md`)* | Gain quasi nul en ligne (*Toby 1.0 `METHOD.md` §5.1*) | **55.4% [51.6; 58.8]** vs **58.4%** (44 parties / 437 pos) | *À commenter* |
+| Online Rapid/Blitz Blunders & WDL *(réf. Toby 1.0 `METHOD.md`)* | Blunders **4.1–5.8%**, Log-loss **0.818–0.839** (*Toby 1.0 `METHOD.md` §5.2–5.4*) | Blunders **9.4%** vs **9.2%** (Real) vs **11.7%** (Maia-3) ; Gap **9.05 pts** | *À commenter* |
 
 Graphiques générés : [otb_accuracy_ll.png](results/plots/otb_accuracy_ll.png), [otb_blunders.png](results/plots/otb_blunders.png), [online_accuracy_ll.png](results/plots/online_accuracy_ll.png), [online_blunders.png](results/plots/online_blunders.png).
 
