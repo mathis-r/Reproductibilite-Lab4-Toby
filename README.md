@@ -5,18 +5,23 @@
 
 ## Introduction
 
-*À compléter avec vos propres mots : présentez brièvement le sujet de l'étude (prédiction de coups humains aux échecs via Intuition + Calcul), le problème adressé, et les principaux résultats obtenus lors de votre reproduction et de la conception du protocole de réplication.*
+For the project of the "Reproductibility of experiments" class' project, we want to reproduce the results obtained by Yosha87 on their chess engine Toby. This engine is supposud to predict the next move played by a real human player, and not necessarily the best possible move.
 
 ## What the study is about
 
-*Steps 1 and 2 of the instructions: AI-free, short answers, in your own words.*
+Toby predicts the moves humans play, from beginner to 2900, in classical, rapid and blitz, and what each move is worth for them: win, draw or loss for players of that level, against that opponent. We want to rerun simulations from a lichess database, to check if Yosha87's results are reproducible.
 
 ### Research question and results
 
-- **Main research question or hypothesis, and why it is significant:** *À compléter avec vos propres mots.*
-- **Gap addressed and prior work it builds upon or differs from:** *À compléter avec vos propres mots.*
-- **Primary objectives, and secondary or exploratory questions (if any):** *À compléter avec vos propres mots.*
-- **Key results:** *À compléter avec vos propres mots.*
+- **Main research question or hypothesis, and why it is significant:** Can we predict the next move played by a human player considering their Elo-level better than Maïa3 ?
+- **Gap addressed and prior work it builds upon or differs from:** *Maïa3 predicts moves played by human, but has more blunder than true human player. Stockfish and Lc0 give the best moves, not the human one. Toby2 uses the Stockfish and Lc0 engines with a network to predict the human moves while avoiding major blunder.
+- **Primary objectives, and secondary or exploratory questions (if any):** We want to see if Toby2 has better results than Maïa3 (Top1 and log-likelihood), and also if it as blunder similar to real human players.
+- **Key results:** We need to reproduce the experiment to compare with Yosha87's results:
+      - Top1 Move Accuracy: 65.8% for Toby2 in accurate mode, 58,7% for Maïa3
+      - Log-likelihood: -0.97  for Toby2 in accurate mode, -1.20 for Maïa3
+      - Blunder at 2600+ Elo: 0.6% for Toby2 in accurate mode (same as real), 7.1% for Maïa3
+
+The author precises that those measures were made by testing the engines on 2201 games, with every moves of the games. However, they do not precise how these games were choosed, only that they were not used for the training of the engines. So we selected 2201 games that were played after the last release of the engine, to avoid taking any game used in training. 
 
 ### What reproducing requires
 
@@ -33,6 +38,30 @@
 ### How to reproduce the results
 
 1. **Requirements**
+   - **OS & Hardware :**
+     - Linux x86_64 (Fedora), CPU, et GPU NVIDIA GeForce MX350 (2 Go de VRAM).
+     - Le mode `Toby 2.0 Accurate` (version « full » NVIDIA de l'auteur) demande au moins 4 à 8 Go de VRAM (RTX 30xx ou plus récent), donc il n'est pas utilisable sur cette machine.
+     - Le calcul est long : environ 150 000 positions pour 2 201 parties, soit plusieurs heures à plusieurs jours selon le mode et le budget du juge Stockfish. L'exécution de `Maia-3` se fait sur CPU (PyTorch `2.12+cu130` ne supporte plus `sm_61`).
+   - **Logiciels & versions :**
+     - Toby 2.0, release du 22 novembre 2026 : `Toby-linux-full-2.0-2026-11-22/Toby` (archive « full » Linux NVIDIA).
+     - Stockfish 19, Lc0 0.32.1, réseau BT3-768x15x24h : versions validées par l'auteur.
+     - Python 3.12.3 (identique en local et dans Docker), `python-chess` 2.0.0, `torch`, `numpy`, `matplotlib` (versions exactes dans `requirements.txt`).
+     - `maia3` (`Maia3-79M`, via le cache HuggingFace).
+     - Docker pour reproduire l'environnement.
+   - **Paramètres de Toby à fournir :**
+     - `White Rating` et `Black Rating` (Elo réel de chaque joueur).
+     - `Rating Source` : `FIDE` pour les parties sur l'échiquier.
+     - `Time Control` : `Classical`.
+     - Précision (Standard ou Accurate) et durée d'analyse (les chiffres se stabilisent après 2 à 3 secondes d'après l'auteur).
+   - **Données d'entrée :**
+     - Parties OTB classiques de `lichess_db_broadcast_2026-11.pgn` (cadence vérifiée avec les horloges `[%clk]`, Elo des deux joueurs connus et sourcés, doublons éliminés).
+     - Parties en ligne Rapid/Blitz de `toby_test_2026-11-30.pgn`.
+     - Les 2 201 parties du test datent toutes du 30 novembre 2026, donc après la sortie de Toby 2 (22 novembre 2026) : pas de risque de fuite d'entraînement. Le jeu scellé de l'auteur n'est pas disponible.
+   - **Choix documentés (non spécifiés ou adaptés) :**
+     - Utilisation de `Toby 2.0 Standard` (CPU + Stockfish 19) en raison de l'échec du probe `lc0`/GPU (< 12 s) sur MX350 2 Go.
+     - Reconstitution d'un jeu de test à partir de `lichess_db_broadcast_2026-11.pgn` et `toby_test_2026-11-30.pgn`, avec `seed=42` pour le tirage de 10 positions par partie (demi-coups 20 à 99, comme dans les tests de l'auteur).
+     - Juge Stockfish 19 configuré à `--sf-nodes 250000` (ou `2000000` pour le budget complet) sur l'échantillon pilote stratifié.
+   - **Variabilité connue :** la recherche de Leela n'est pas déterministe (1 à 2 points d'écart d'une analyse à l'autre d'après le README de l'auteur). Elle est mesurée en relançant un sous-échantillon plusieurs fois.
    - **OS & Hardware :** Linux x86_64 (Fedora), CPU (testé sur laptop avec NVIDIA GeForce MX350 2 Go VRAM — insuffisante pour `Toby 2.0 Accurate` qui requiert ≥ 4–8 Go VRAM / RTX 30xx+).
    - **Logiciels & versions :**
      - Python `3.14` (ou `3.12` dans Docker), `python-chess`, `torch`, `numpy`, `matplotlib`
@@ -43,7 +72,7 @@
      - Reconstitution d'un jeu de test à partir de `lichess_db_broadcast_2026-11.pgn` (parties OTB filtrées par pendules `[%clk]` ≥ 60 min et tranches de 200 Elo) et `toby_test_2026-11-30.pgn` (parties en ligne Rapid/Blitz), avec `seed=42` pour le tirage de 10 positions par partie (demi-coups 20–99).
      - Juge Stockfish 19 configuré à `--sf-nodes 250000` (ou `2000000` pour le budget complet) sur l'échantillon pilote stratifié.
 
-2. **Setting up the environment**
+3. **Setting up the environment**
    ```bash
    docker build -t reproducible-project .
    docker run --rm \
@@ -55,7 +84,7 @@
    ```
    *(Sur Fedora / SELinux en mode `Enforcing`, le suffixe `:Z` est nécessaire pour autoriser le conteneur à lire/écrire dans les volumes montés. Le montage du cache HuggingFace évite de re-télécharger `Maia3-79M`.)*
 
-3. **Reproducing the results**
+4. **Reproducing the results**
    ```bash
    bash scripts/run_repro.sh
    ```
