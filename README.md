@@ -47,11 +47,13 @@
    ```bash
    docker build -t reproducible-project .
    docker run --rm \
-     -v "$(pwd)/Toby-linux-full-2.0-2026-11-22:/workspace/Toby-linux-full-2.0-2026-11-22" \
-     -v "$(pwd)/data:/workspace/data" \
-     -v "$(pwd)/results:/workspace/results" \
+     -v "$(pwd)/Toby-linux-full-2.0-2026-11-22:/workspace/Toby-linux-full-2.0-2026-11-22:Z" \
+     -v "$(pwd)/data:/workspace/data:Z" \
+     -v "$(pwd)/results:/workspace/results:Z" \
+     -v "$HOME/.cache/huggingface:/root/.cache/huggingface:Z" \
      reproducible-project
    ```
+   *(Sur Fedora / SELinux en mode `Enforcing`, le suffixe `:Z` est nécessaire pour autoriser le conteneur à lire/écrire dans les volumes montés. Le montage du cache HuggingFace évite de re-télécharger `Maia3-79M`.)*
 
 3. **Reproducing the results**
    ```bash
@@ -74,8 +76,8 @@
 | Classical Blunders `2600+` | **0.6%** (Toby 2 Acc) vs **0.6%** (Real) vs **7.1%** (Maia-3) (*`img/toby2_blunders_2600.png`*) | **0.0%** (Toby 2 Std) vs **0.0%** (Real) vs **5.5%** (Maia-3) | *À commenter* |
 | Classical Blunders `<2600` | **1.7%** (Toby 2 Acc) / **1.9%** (Toby 2 Std) vs **2.1%** (Real) (*`toby.tribychess.org.html`*) | **7.5%** (Toby 2 Std) vs **6.3%** (Real) vs **15.3%** (Maia-3) | *À commenter (demi-coups 20–99 excluent les ouvertures faciles 1–19)* |
 | Classical WDL Calibration *(réf. Toby 1.0 `METHOD.md`)* | Log-loss **0.7157–0.7884**, Gap **7.4 pts** (*Toby 1.0 `METHOD.md` §5.3*) | Log-loss **0.6140**, Mean ES Gap **3.09 pts** | *À commenter* |
-| Online Rapid/Blitz Top-1 *(réf. Toby 1.0 `METHOD.md`)* | Gain quasi nul en ligne (*Toby 1.0 `METHOD.md` §5.1*) | **55.4% [51.6; 58.8]** vs **58.4%** (44 parties / 437 pos) | *À commenter* |
-| Online Rapid/Blitz Blunders & WDL *(réf. Toby 1.0 `METHOD.md`)* | Blunders **4.1–5.8%**, Log-loss **0.818–0.839** (*Toby 1.0 `METHOD.md` §5.2–5.4*) | Blunders **9.4%** vs **9.2%** (Real) vs **11.7%** (Maia-3) ; Gap **9.05 pts** | *À commenter* |
+| Online Rapid/Blitz Top-1 *(réf. Toby 1.0 `METHOD.md`)* | Gain quasi nul en ligne (*Toby 1.0 `METHOD.md` §5.1*) | **53.4% [49.9; 57.2]** vs **56.7%** (55 parties / 547 pos) | *À commenter* |
+| Online Rapid/Blitz Blunders & WDL *(réf. Toby 1.0 `METHOD.md`)* | Blunders **4.1–5.8%**, Log-loss **0.818–0.839** (*Toby 1.0 `METHOD.md` §5.2–5.4*) | Blunders **8.8%** vs **10.6%** (Real) vs **11.7%** (Maia-3) ; Log-loss **0.7313**, Gap **8.34 pts** | *À commenter* |
 
 Graphiques générés : [otb_accuracy_ll.png](results/plots/otb_accuracy_ll.png), [otb_blunders.png](results/plots/otb_blunders.png), [online_accuracy_ll.png](results/plots/online_accuracy_ll.png), [online_blunders.png](results/plots/online_blunders.png).
 

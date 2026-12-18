@@ -20,13 +20,13 @@ python3 scripts/evaluate_toby.py \
   --out-dir results/pilot_otb \
   --rating-source FIDE \
   --per-band-games 10 \
-  --sf-nodes 500000
+  --sf-nodes 250000
 
 python3 scripts/evaluate_toby.py \
   --jsonl data/online_test_positions.jsonl \
   --out-dir results/pilot_online \
-  --per-band-games 5 \
-  --sf-nodes 500000
+  --per-band-games 4 \
+  --sf-nodes 250000
 
 # 4. Generate comparison plots
 python3 scripts/plot_results.py --summary results/pilot_otb/summary.json --out-dir results/plots --prefix OTB
