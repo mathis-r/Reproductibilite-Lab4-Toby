@@ -36,7 +36,6 @@ The author precises that those measures were made by testing the engines on 2201
 
 - The games used by the author to test the engine are not the same as ours, as we don't have access to them.
 - We don't have lots of information about the way Yosha87 confront the results of Toby2 and Maïa3.
-- 
 
 ## Reproducibility
 
@@ -135,15 +134,15 @@ Here are some of the factors that one could change to obtain a replication proto
 
 | Variability factor | Possible values | Why it is worth considering |
 |---|---|---|
-| `DataSource` | `OTB_Broadcasts`, `OTB_TWIC`, `Online_Lichess` | Les parties OTB et en ligne ont des taux de nulles et des comportements très différents. |
-| `TimeControl` | `Classical`, `Rapid`, `Blitz` | Le gain de Toby sur Maia-3 est fort en Classique et quasi nul en Blitz en ligne. |
-| `ModelArchitecture` | `Maia3_Baseline`, `Toby1_Rule`, `Toby2_Network` | Compare l'heuristique v1, le réseau neuronal v2 et la baseline sans calcul. |
-| `EngineProduct` | `Standard_Stockfish`, `Accurate_Leela_GPU` | Teste l'apport réel de la recherche Leela (`lc0`) par rapport à Stockfish seul. |
-| `HardwareDevice` | `CPU_Only`, `GPU_LowVRAM_2GB`, `GPU_HighVRAM_8GBPlus` | Conditionne la disponibilité du mode `Accurate` et le non-déterminisme GPU. |
-| `Seed` | `Seed_42`, `Seed_123` | Mesure la sensibilité au tirage aléatoire des 10 positions par partie. |
-| `SampleSize` | `Pilot_Sample`, `Full_Sealed_Scale` | Vérifie la stabilité des intervalles de confiance bootstrap selon la taille d'échantillon. |
-| `StockfishNodes` | `SF_100k`, `SF_500k`, `SF_2M` | Teste la sensibilité de la détection des gaffes à la profondeur du juge. |
-| `Deepening` | `True`, `False` | Évalue l'impact du deepening récursif sur la calibration WDL. |
+| `DataSource` | `OTB_Broadcasts`, `OTB_TWIC`, `Online_Lichess` | OTB and online games have very different draw rates and behaviors. |
+| `TimeControl` | `Classical`, `Rapid`, `Blitz` | Toby's gain over Maia-3 is strong in Classical and almost nonexistent in online Blitz. |
+| `ModelArchitecture` | `Maia3_Baseline`, `Toby1_Rule`, `Toby2_Network` | Compares the v1 heuristic, the v2 neural network, and the baseline with no computation. |
+| `EngineProduct` | `Standard_Stockfish`, `Accurate_Leela_GPU` | Tests the real contribution of Leela's search (`lc0`) compared to Stockfish alone. |
+| `HardwareDevice` | `CPU_Only`, `GPU_LowVRAM_2GB`, `GPU_HighVRAM_8GBPlus` | Determines the availability of `Accurate` mode and the GPU non-determinism. |
+| `Seed` | `Seed_42`, `Seed_123` | Measures the sensitivity to the random draw of the 10 positions per game. |
+| `SampleSize` | `Pilot_Sample`, `Full_Sealed_Scale` | Checks the stability of the bootstrap confidence intervals depending on the sample size. |
+| `StockfishNodes` | `SF_100k`, `SF_500k`, `SF_2M` | Tests the sensitivity of blunder detection to the judge's depth. |
+| `Deepening` | `True`, `False` | Evaluates the impact of recursive deepening on WDL calibration. |
 
 **Constraints across factors:**
 - `Accurate_Leela_GPU => Classical`
