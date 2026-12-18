@@ -98,7 +98,6 @@ The author precises that those measures were made by testing the engines on 2201
 
 ### Reproduced results
 
-*Comparer vos résultats avec les tableaux/graphiques de **Toby 2.0** (`toby.tribychess.org.html` et `img/toby2_top1_ll.png`, `img/toby2_blunders_2600.png`) et, pour les métriques non publiées sur le site v2 (WDL & en ligne), avec **Toby 1.0** (`Toby-full/Toby/docs/METHOD.md`).*
 | Result (table/figure of the study) | Original (source exacte) | Reproduced (Toby 2.0 Standard, demi-coups 20–99) | Reproduced (Toby 2.0 Accurate GPU, demi-coups 20–99) |
 |---|---|---|---|
 | Classical OTB Top-1 (`Toby 2` vs `Maia-3`) | **65.8%** vs **58.7%** (*Toby 2.0 Accurate, tous coups, `img/toby2_top1_ll.png`*) | **63.5% [60.5; 66.6]** vs **50.6%** (93 parties / 930 pos) | **64.8% [61.8; 67.6]** vs **50.6%** (93 parties / 930 pos) |
