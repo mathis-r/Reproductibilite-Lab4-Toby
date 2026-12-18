@@ -1,0 +1,58 @@
+namespace TobyReplication
+
+features
+	TobyStudy
+		mandatory
+			DataSource
+				alternative
+					OTB_Broadcasts
+					OTB_TWIC
+					Online_Lichess
+			TimeControl
+				alternative
+					Classical
+					Rapid
+					Blitz
+			ModelArchitecture
+				alternative
+					Maia3_Baseline
+					Toby1_Rule
+					Toby2_Network
+			EngineProduct
+				alternative
+					Standard_Stockfish
+					Accurate_Leela_GPU
+			HardwareDevice
+				alternative
+					CPU_Only
+					GPU_LowVRAM_2GB
+					GPU_HighVRAM_8GBPlus
+			PositionSampling
+				mandatory
+					Plies_20_99
+					Seed
+						alternative
+							Seed_42
+							Seed_123
+					SampleSize
+						alternative
+							Pilot_Sample
+							Full_Sealed_Scale
+			EvaluationJudge
+				mandatory
+					StockfishNodes
+						alternative
+							SF_100k
+							SF_500k
+							SF_2M
+		optional
+			Deepening
+			OpponentRatingProvided
+			ClockVerification
+
+constraints
+	Accurate_Leela_GPU => Classical
+	Accurate_Leela_GPU => GPU_HighVRAM_8GBPlus
+	Toby2_Network => !Toby1_Rule
+	OTB_Broadcasts => ClockVerification
+	Classical => !Online_Lichess
