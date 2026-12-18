@@ -43,36 +43,36 @@ The author precises that those measures were made by testing the engines on 2201
 ### How to reproduce the results
 
 1. **Requirements**
-  ### OS & Hardware
+  #### OS & Hardware
 - Linux x86_64 (Fedora), CPU, and NVIDIA GeForce MX350 GPU (2 GB VRAM).
 - `Toby 2.0 Accurate` mode (the author's NVIDIA "full" version) requires at least 4 to 8 GB of VRAM (RTX 30xx or newer), so it cannot be used on this machine.
 - The computation is long: about 150,000 positions for 2,201 games, i.e. several hours to several days depending on the mode and the Stockfish judge's budget.
 - `Maia-3` runs on CPU (PyTorch `2.12+cu130` no longer supports `sm_61`).
 
-  ### Software & versions
+  #### Software & versions
 - Toby 2.0, release of November 22, 2026: `Toby-linux-full-2.0-2026-11-22/Toby` (Linux NVIDIA "full" archive; includes `toby` v2.0, `stockfish` 19, `lc0` v0.32.1).
 - Stockfish 19, Lc0 0.32.1, network BT3-768x15x24h: versions validated by the author.
 - Python 3.12.3 (identical locally and in Docker), `python-chess` 2.0.0, `torch`, `numpy`, `matplotlib` (exact versions in `requirements.txt`).
 - `maia3` (`Maia3-79M`, via the HuggingFace cache).
 - Docker to reproduce the environment.
 
-  ### Toby parameters to provide
+  #### Toby parameters to provide
 - `White Rating` and `Black Rating` (each player's actual Elo).
 - `Rating Source`: `FIDE` for over-the-board games.
 - `Time Control`: `Classical`.
 - Accuracy (Standard or Accurate) and analysis duration (according to the author, the figures stabilize after 2 to 3 seconds).
 
-  ### Input data
+  #### Input data
 - Classical OTB games from `lichess_db_broadcast_2026-11.pgn` (time control verified with `[%clk]` clocks >= 60 min, both players' Elo known and sourced, 200-Elo bands, duplicates removed).
 - Online Rapid/Blitz games from `toby_test_2026-11-30.pgn`.
 - All 2,201 test games date from November 30, 2026, i.e. after the release of Toby 2 (November 22, 2026): no risk of training leakage. The author's sealed set is not available.
 
-  ### Documented choices (unspecified or adapted)
+  #### Documented choices (unspecified or adapted)
 - Use of `Toby 2.0 Standard` (CPU + Stockfish 19) because the `lc0`/GPU probe failed (< 12 s) on the 2 GB MX350.
 - Rebuilding a test set from `lichess_db_broadcast_2026-11.pgn` and `toby_test_2026-11-30.pgn`, with `seed=42` for drawing 10 positions per game (plies 20 to 99, as in the author's tests).
 - Stockfish 19 judge configured with `--sf-nodes 250000` (or `2000000` for the full budget) on the stratified pilot sample.
 
-  ### Known variability
+  #### Known variability
 - Leela's search is not deterministic (1 to 2 points of difference between analyses, according to the author's README). It is measured by re-running a subsample several times.
 
 2. **Setting up the environment**
