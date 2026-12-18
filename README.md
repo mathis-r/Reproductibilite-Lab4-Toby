@@ -21,56 +21,59 @@ Toby predicts the moves humans play, from beginner to 2900, in classical, rapid 
       - Log-likelihood: -0.97  for Toby2 in accurate mode, -1.20 for Maïa3
       - Blunder at 2600+ Elo: 0.6% for Toby2 in accurate mode (same as real), 7.1% for Maïa3
 
-The author precises that those measures were made by testing the engines on 2201 games, with every moves of the games. However, they do not precise how these games were choosed, only that they were not used for the training of the engines. So we selected 2201 games that were played after the last release of the engine, to avoid taking any game used in training. 
+The author precises that those measures were made by testing the engines on 2201 games, with every moves of the games. However, they do not precise how these games were choosed, only that they were not used for the training of the engines. So we selected 2201 games that were played after the last release of the engine, to avoid taking any game used in training.
 
 ### What reproducing requires
 
 - **Data, source code, software and inputs:** *À compléter avec vos propres mots (bases Lichess/TWIC, jeu scellé privé, binaires/poids Toby 2.0, Maia-3 79M, Stockfish 19, Lc0 + BT3).*
-- **Methods and algorithms:** *À compléter avec vos propres mots.*
-- **Material resources:** *À compléter avec vos propres mots (impact de la MX350 2 Go VRAM sur le mode Accurate vs Standard).*
+- **Methods and algorithms:** Toby2 is executed without specific parameters, we use the weights of the engine available in Yosha87's repository.
+- **Material resources:**
+        - GPU able to run the model
+        - enough storage to stock the games and filtrate them (220 Go (95 million games), then filtrated to a 5,8 Mo file (2115 games)) (We do this to have a game file for testing with games that were not used in training, as we don't have acces to the author's test file.)
+        
 
 ### Ambiguities and variability factors
 
-*À compléter avec vos propres mots (liste des ambiguïtés et facteurs de variabilité identifiés lors de la lecture).*
+- The games used by the author to test the engine are not the same as ours, as we don't have access to them.
+- We don't have lots of information about the way Yosha87 confront the results of Toby2 and Maïa3.
+- 
 
 ## Reproducibility
 
 ### How to reproduce the results
 
 1. **Requirements**
-   - **OS & Hardware :**
-     - Linux x86_64 (Fedora), CPU, et GPU NVIDIA GeForce MX350 (2 Go de VRAM).
-     - Le mode `Toby 2.0 Accurate` (version « full » NVIDIA de l'auteur) demande au moins 4 à 8 Go de VRAM (RTX 30xx ou plus récent), donc il n'est pas utilisable sur cette machine.
-     - Le calcul est long : environ 150 000 positions pour 2 201 parties, soit plusieurs heures à plusieurs jours selon le mode et le budget du juge Stockfish. L'exécution de `Maia-3` se fait sur CPU (PyTorch `2.12+cu130` ne supporte plus `sm_61`).
-   - **Logiciels & versions :**
-     - Toby 2.0, release du 22 novembre 2026 : `Toby-linux-full-2.0-2026-11-22/Toby` (archive « full » Linux NVIDIA).
-     - Stockfish 19, Lc0 0.32.1, réseau BT3-768x15x24h : versions validées par l'auteur.
-     - Python 3.12.3 (identique en local et dans Docker), `python-chess` 2.0.0, `torch`, `numpy`, `matplotlib` (versions exactes dans `requirements.txt`).
-     - `maia3` (`Maia3-79M`, via le cache HuggingFace).
-     - Docker pour reproduire l'environnement.
-   - **Paramètres de Toby à fournir :**
-     - `White Rating` et `Black Rating` (Elo réel de chaque joueur).
-     - `Rating Source` : `FIDE` pour les parties sur l'échiquier.
-     - `Time Control` : `Classical`.
-     - Précision (Standard ou Accurate) et durée d'analyse (les chiffres se stabilisent après 2 à 3 secondes d'après l'auteur).
-   - **Données d'entrée :**
-     - Parties OTB classiques de `lichess_db_broadcast_2026-11.pgn` (cadence vérifiée avec les horloges `[%clk]`, Elo des deux joueurs connus et sourcés, doublons éliminés).
-     - Parties en ligne Rapid/Blitz de `toby_test_2026-11-30.pgn`.
-     - Les 2 201 parties du test datent toutes du 30 novembre 2026, donc après la sortie de Toby 2 (22 novembre 2026) : pas de risque de fuite d'entraînement. Le jeu scellé de l'auteur n'est pas disponible.
-   - **Choix documentés (non spécifiés ou adaptés) :**
-     - Utilisation de `Toby 2.0 Standard` (CPU + Stockfish 19) en raison de l'échec du probe `lc0`/GPU (< 12 s) sur MX350 2 Go.
-     - Reconstitution d'un jeu de test à partir de `lichess_db_broadcast_2026-11.pgn` et `toby_test_2026-11-30.pgn`, avec `seed=42` pour le tirage de 10 positions par partie (demi-coups 20 à 99, comme dans les tests de l'auteur).
-     - Juge Stockfish 19 configuré à `--sf-nodes 250000` (ou `2000000` pour le budget complet) sur l'échantillon pilote stratifié.
-   - **Variabilité connue :** la recherche de Leela n'est pas déterministe (1 à 2 points d'écart d'une analyse à l'autre d'après le README de l'auteur). Elle est mesurée en relançant un sous-échantillon plusieurs fois.
-   - **OS & Hardware :** Linux x86_64 (Fedora), CPU (testé sur laptop avec NVIDIA GeForce MX350 2 Go VRAM — insuffisante pour `Toby 2.0 Accurate` qui requiert ≥ 4–8 Go VRAM / RTX 30xx+).
-   - **Logiciels & versions :**
-     - Python `3.14` (ou `3.12` dans Docker), `python-chess`, `torch`, `numpy`, `matplotlib`
-     - `maia3` (`Maia3-79M` via HuggingFace cache)
-     - `Toby-linux-full-2.0-2026-11-22/Toby` (`toby` v2.0, `stockfish` 19, `lc0` v0.32.1)
-   - **Choix documentés (non spécifiés ou adaptés) :**
-     - Utilisation de `Toby 2.0 Standard` (CPU + Stockfish 19) en raison de l'échec du probe `lc0`/GPU (< 12 s) sur MX350 2 Go.
-     - Reconstitution d'un jeu de test à partir de `lichess_db_broadcast_2026-11.pgn` (parties OTB filtrées par pendules `[%clk]` ≥ 60 min et tranches de 200 Elo) et `toby_test_2026-11-30.pgn` (parties en ligne Rapid/Blitz), avec `seed=42` pour le tirage de 10 positions par partie (demi-coups 20–99).
-     - Juge Stockfish 19 configuré à `--sf-nodes 250000` (ou `2000000` pour le budget complet) sur l'échantillon pilote stratifié.
+  ### OS & Hardware
+- Linux x86_64 (Fedora), CPU, and NVIDIA GeForce MX350 GPU (2 GB VRAM).
+- `Toby 2.0 Accurate` mode (the author's NVIDIA "full" version) requires at least 4 to 8 GB of VRAM (RTX 30xx or newer), so it cannot be used on this machine.
+- The computation is long: about 150,000 positions for 2,201 games, i.e. several hours to several days depending on the mode and the Stockfish judge's budget.
+- `Maia-3` runs on CPU (PyTorch `2.12+cu130` no longer supports `sm_61`).
+
+### Software & versions
+- Toby 2.0, release of November 22, 2026: `Toby-linux-full-2.0-2026-11-22/Toby` (Linux NVIDIA "full" archive; includes `toby` v2.0, `stockfish` 19, `lc0` v0.32.1).
+- Stockfish 19, Lc0 0.32.1, network BT3-768x15x24h: versions validated by the author.
+- Python 3.12.3 (identical locally and in Docker), `python-chess` 2.0.0, `torch`, `numpy`, `matplotlib` (exact versions in `requirements.txt`).
+- `maia3` (`Maia3-79M`, via the HuggingFace cache).
+- Docker to reproduce the environment.
+
+### Toby parameters to provide
+- `White Rating` and `Black Rating` (each player's actual Elo).
+- `Rating Source`: `FIDE` for over-the-board games.
+- `Time Control`: `Classical`.
+- Accuracy (Standard or Accurate) and analysis duration (according to the author, the figures stabilize after 2 to 3 seconds).
+
+### Input data
+- Classical OTB games from `lichess_db_broadcast_2026-11.pgn` (time control verified with `[%clk]` clocks >= 60 min, both players' Elo known and sourced, 200-Elo bands, duplicates removed).
+- Online Rapid/Blitz games from `toby_test_2026-11-30.pgn`.
+- All 2,201 test games date from November 30, 2026, i.e. after the release of Toby 2 (November 22, 2026): no risk of training leakage. The author's sealed set is not available.
+
+### Documented choices (unspecified or adapted)
+- Use of `Toby 2.0 Standard` (CPU + Stockfish 19) because the `lc0`/GPU probe failed (< 12 s) on the 2 GB MX350.
+- Rebuilding a test set from `lichess_db_broadcast_2026-11.pgn` and `toby_test_2026-11-30.pgn`, with `seed=42` for drawing 10 positions per game (plies 20 to 99, as in the author's tests).
+- Stockfish 19 judge configured with `--sf-nodes 250000` (or `2000000` for the full budget) on the stratified pilot sample.
+
+### Known variability
+- Leela's search is not deterministic (1 to 2 points of difference between analyses, according to the author's README). It is measured by re-running a subsample several times.
 
 3. **Setting up the environment**
    ```bash
@@ -82,7 +85,6 @@ The author precises that those measures were made by testing the engines on 2201
      -v "$HOME/.cache/huggingface:/root/.cache/huggingface:Z" \
      reproducible-project
    ```
-   *(Sur Fedora / SELinux en mode `Enforcing`, le suffixe `:Z` est nécessaire pour autoriser le conteneur à lire/écrire dans les volumes montés. Le montage du cache HuggingFace évite de re-télécharger `Maia3-79M`.)*
 
 4. **Reproducing the results**
    ```bash
@@ -112,16 +114,16 @@ Graphiques générés : [otb_accuracy_ll.png](results/plots/otb_accuracy_ll.png)
 ### Deviations and challenges
 
 - **Hardware / GPU (`Accurate` indisponible sur MX350) :** Le binaire `lc0` embarqué requiert `libcublas.so.12`/`libcudart.so.12` (absents du `LD_LIBRARY_PATH` système sous CUDA 13) et le réseau `BT3-768x15x24h` (~2,6 Go VRAM) dépasse les 2 Go de la MX350, provoquant un repli sur `Toby 2 Standard`. De plus, PyTorch `2.12+cu130` ne supporte plus `sm_61` (Pascal), imposant l'exécution de `Maia-3` sur CPU.
-- **Données scellées privées :** *À compléter avec vos observations.*
-- **Échantillonnage et temps de calcul :** *À compléter avec vos observations.*
+- **Données scellées privées :** We do not use the same games for testing as the author's.
+- **Échantillonnage et temps de calcul :** On a échantilloné le jeu de données test pour pouvoir gagner du temps de calcul.
 
 ### Is the original study reproducible?
 
-*À compléter avec vos propres mots : confirmez-vous les tendances principales (gain en Classique, réalisme des gaffes, limite en Blitz), à quel degré, et quels facteurs expliquent les écarts ?*
+Yes, the original study is reproducible: we observe the same trends, for the Top1 move Accuracy, the Log-likelihood and the Blunder rate. However, for some Elo Band, the results seem odd. For Elo from 1800 to 2000 and 2200 to 2400, the results we got are lower than the ones expected. This may be due to the lack of diversity of positions (due to the small subset of games we tested) or due to having more 'complex' games in those Elo bands. 
 
 ## Replication protocol
 
-*Protocole de réplication conçu (non exécuté, conformément aux consignes actualisées).*
+Here are some of the factors that one could change to obtain a replication protocol:
 
 ### Variability factors
 
