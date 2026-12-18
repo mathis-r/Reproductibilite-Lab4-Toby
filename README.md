@@ -1,6 +1,6 @@
 # Reproduction et protocole de réplication de Toby (The Oracle By Yosha)
 
-*Mathis — INSA REP 2026-2027*
+*Mathis ROQUAIN, Jules LEMAITRE - INSA REP 2026-2027*
 *Étude : Yosha Iglesias, **Toby - The Oracle By Yosha** (Toby 1.0 `docs/METHOD.md` & Toby 2.0 `toby.tribychess.org`, [github.com/Yosha87/Toby](https://github.com/Yosha87/Toby)).*
 
 ## Introduction
@@ -42,72 +42,80 @@ The author precises that those measures were made by testing the engines on 2201
 ### How to reproduce the results
 
 1. **Requirements**
-   #### OS & Hardware
-- Linux x86_64 (Fedora), CPU, and NVIDIA GeForce MX350 GPU (2 GB VRAM).
-- `Toby 2.0 Accurate` mode (the author's NVIDIA "full" version) requires at least 4 to 8 GB of VRAM (RTX 30xx or newer), so it cannot be used on this machine.
-- The computation is long: about 150,000 positions for 2,201 games, i.e. several hours to several days depending on the mode and the Stockfish judge's budget.
-- `Maia-3` runs on CPU (PyTorch `2.12+cu130` no longer supports `sm_61`).
+   - **OS & Hardware :**
+     - *CPU / Standard :* Linux x86_64 (testé sur Fedora, CPU, avec NVIDIA GeForce MX350 2 Go VRAM — insuffisante pour `Accurate` dont le probe `lc0` dépasse 12 s).
+     - *GPU / Accurate :* Linux x86_64 avec GPU NVIDIA RTX 30xx/40xx+ (testé sur **RTX 4050 Laptop GPU**, `sm_89`, `lc0 1024 nodes cuda-fp16`, avec `toby2_b.pt` et `Maia-3` sur CPU).
+   - **Logiciels & versions :**
+     - Python `3.14` (hôte) ou `3.12` (Docker), `python-chess`, `torch` (CPU), `numpy`, `matplotlib`
+     - `maia3` (`Maia3-79M` via cache HuggingFace)
+     - `Toby-linux-full-2.0-2026-11-22/Toby` (`toby` v2.0, `stockfish` 19, `lc0` v0.32.1)
+     - Sous CUDA 13+, `lc0` requiert `libcublas.so.12` et `libcudart.so.12` dans `LD_LIBRARY_PATH` (fournis via `cuda12-libs` ou `Dockerfile.gpu`).
+   - **Choix documentés (non spécifiés ou adaptés) :**
+     - Reconstitution d'un jeu de test à partir de `lichess_db_broadcast_2026-11.pgn` (746 parties OTB Classique filtrées par pendules `[%clk]` ≥ 60 min et tranches de 200 Elo) et `toby_test_2026-11-30.pgn` (2 115 parties en ligne Rapid/Blitz), avec `seed=42` pour le tirage de 10 positions par partie (demi-coups 20–99).
+     - `Deepening = false` lors de l'évaluation des coups pour diviser le temps de calcul par deux, et juge Stockfish 19 configuré à `--sf-nodes 250000` sur l'échantillon pilote stratifié (93 parties OTB / 930 positions).
 
-  #### Software & versions
-- Toby 2.0, release of November 22, 2026: `Toby-linux-full-2.0-2026-11-22/Toby` (Linux NVIDIA "full" archive; includes `toby` v2.0, `stockfish` 19, `lc0` v0.32.1).
-- Stockfish 19, Lc0 0.32.1, network BT3-768x15x24h: versions validated by the author.
-- Python 3.12.3 (identical locally and in Docker), `python-chess` 2.0.0, `torch`, `numpy`, `matplotlib` (exact versions in `requirements.txt`).
-- `maia3` (`Maia3-79M`, via the HuggingFace cache).
-- Docker to reproduce the environment.
+2. **Setting up the environment (Docker CPU & GPU)**
+   - **Version CPU (`Toby 2.0 Standard`) :**
+     ```bash
+     docker build -t reproducible-project .
+     docker run --rm \
+       -v "$(pwd)/Toby-linux-full-2.0-2026-11-22:/workspace/Toby-linux-full-2.0-2026-11-22:Z" \
+       -v "$(pwd)/data:/workspace/data:Z" \
+       -v "$(pwd)/results:/workspace/results:Z" \
+       -v "$HOME/.cache/huggingface:/root/.cache/huggingface:Z" \
+       reproducible-project
+     ```
+   - **Version GPU (`Toby 2.0 Accurate` sur RTX 30xx/40xx+, nécessite `nvidia-container-toolkit`) :**
+     ```bash
+     docker build -f Dockerfile.gpu -t reproducible-project-gpu .
+     docker run --rm --gpus all \
+       -v "$(pwd)/Toby-linux-full-2.0-2026-11-22:/workspace/Toby-linux-full-2.0-2026-11-22:Z" \
+       -v "$(pwd)/data:/workspace/data:Z" \
+       -v "$(pwd)/results:/workspace/results:Z" \
+       -v "$HOME/.cache/huggingface:/root/.cache/huggingface:Z" \
+       reproducible-project-gpu
+     ```
+   *(Sur Fedora avec SELinux actif, `:Z` relabelle les volumes montés. Le montage du cache HuggingFace évite de re-télécharger `Maia3-79M`.)*
 
-  #### Toby parameters to provide
-- `White Rating` and `Black Rating` (each player's actual Elo).
-- `Rating Source`: `FIDE` for over-the-board games.
-- `Time Control`: `Classical`.
-- Accuracy (Standard or Accurate) and analysis duration (according to the author, the figures stabilize after 2 to 3 seconds).
+3. **Reproducing the results (CPU ou GPU, hors Docker ou dans Docker)**
+   - **Diagnostic moteurs (vérifie `Accurate` vs `Standard`, `Maia-3`, `Stockfish 19`) :**
+     ```bash
+     python3 scripts/check_engines.py
+     ```
+   - **Pipeline complet automatisé :**
+     ```bash
+     # Mode Standard (CPU -> results/pilot_otb, results/pilot_online, results/plots)
+     bash scripts/run_repro.sh
 
-  #### Input data
-- Classical OTB games from `lichess_db_broadcast_2026-11.pgn` (time control verified with `[%clk]` clocks >= 60 min, both players' Elo known and sourced, 200-Elo bands, duplicates removed).
-- Online Rapid/Blitz games from `toby_test_2026-11-30.pgn`.
-- All 2,201 test games date from November 30, 2026, i.e. after the release of Toby 2 (November 22, 2026): no risk of training leakage. The author's sealed set is not available.
-
-  #### Documented choices (unspecified or adapted)
-- Use of `Toby 2.0 Standard` (CPU + Stockfish 19) because the `lc0`/GPU probe failed (< 12 s) on the 2 GB MX350.
-- Rebuilding a test set from `lichess_db_broadcast_2026-11.pgn` and `toby_test_2026-11-30.pgn`, with `seed=42` for drawing 10 positions per game (plies 20 to 99, as in the author's tests).
-- Stockfish 19 judge configured with `--sf-nodes 250000` (or `2000000` for the full budget) on the stratified pilot sample.
-
-  #### Known variability
-- Leela's search is not deterministic (1 to 2 points of difference between analyses, according to the author's README). It is measured by re-running a subsample several times.
-
-2. **Setting up the environment**
-   ```bash
-   docker build -t reproducible-project .
-   docker run --rm \
-     -v "$(pwd)/Toby-linux-full-2.0-2026-11-22:/workspace/Toby-linux-full-2.0-2026-11-22:Z" \
-     -v "$(pwd)/data:/workspace/data:Z" \
-     -v "$(pwd)/results:/workspace/results:Z" \
-     -v "$HOME/.cache/huggingface:/root/.cache/huggingface:Z" \
-     reproducible-project
-   ```
-
-3. **Reproducing the results**
-   ```bash
-   bash scripts/run_repro.sh
-   ```
-   - **Diagnostic moteurs :** `python3 scripts/check_engines.py`
-   - **Filtrage OTB :** `python3 scripts/filter_broadcast_pgn.py lichess_db_broadcast_2026-11.pgn --per-band 100`
-   - **Évaluation pilote :** `python3 scripts/evaluate_toby.py --jsonl data/otb_test_positions.jsonl --out-dir results/pilot_otb --rating-source FIDE --per-band-games 10 --sf-nodes 250000`
-   - **Graphiques :** `python3 scripts/plot_results.py --summary results/pilot_otb/summary.json --out-dir results/plots --prefix OTB`
-   - **Sorties :** `results/pilot_otb/summary.md`, `results/pilot_otb/summary.json`, `results/plots/*.png`.
+     # Mode Accurate (GPU -> results/accurate_otb, results/accurate_online, results/plots_accurate)
+     TOBY_PRODUCT=Accurate TOBY_NET_DEV=CPU MAIA_DEV=cpu OUT_TAG=accurate bash scripts/run_repro.sh
+     ```
+   - **Exécution ciblée manuelle (`accurate_otb` ou `accurate_online`) :**
+     ```bash
+     python3 scripts/evaluate_toby.py --jsonl data/otb_test_positions.jsonl --out-dir results/accurate_otb --rating-source FIDE --per-band-games 10 --sf-nodes 250000 --product Accurate --network-device CPU
+     python3 scripts/evaluate_toby.py --jsonl data/online_test_positions.jsonl --out-dir results/accurate_online --per-band-games 4 --sf-nodes 250000 --product Accurate --network-device CPU
+     python3 scripts/plot_results.py --summary results/accurate_otb/summary.json --out-dir results/plots_accurate --prefix OTB_Accurate
+     python3 scripts/plot_results.py --summary results/accurate_online/summary.json --out-dir results/plots_accurate --prefix Online_Accurate
+     ```
+   - **Temps d'exécution :** ~2 s/pos en CPU (`Standard`, ~32 min pour 930 pos OTB) ; ~1 s/pos sur RTX 4050 (`Accurate`). Sorties dans `results/{pilot,accurate}_{otb,online}/summary.{md,json}` et `results/plots*/`.
 
 ### Reproduced results
 
-| Result (table/figure of the study) | Original (source exacte) | Reproduced (Toby 2.0 Standard, demi-coups 20–99) | Reproduced (Toby 2.0 Accurate GPU, demi-coups 20–99) |
-|---|---|---|---|
-| Classical OTB Top-1 (`Toby 2` vs `Maia-3`) | **65.8%** vs **58.7%** (*Toby 2.0 Accurate, tous coups, `img/toby2_top1_ll.png`*) | **63.5% [60.5; 66.6]** vs **50.6%** (93 parties / 930 pos) | **64.8% [61.8; 67.6]** vs **50.6%** (93 parties / 930 pos) |
-| Classical OTB Log-likelihood (`Toby 2` vs `Maia-3`) | **-0.97** vs **-1.20** (*Toby 2.0 Accurate, `img/toby2_top1_ll.png`*) | **-1.162** vs **-1.438** | **-1.153** vs **-1.438** |
-| Classical Blunders `2600+` | **0.6%** (Toby 2 Acc) vs **0.6%** (Real) vs **7.1%** (Maia-3) (*`img/toby2_blunders_2600.png`*) | **0.0%** (Toby 2 Std) vs **0.0%** (Real) vs **5.5%** (Maia-3) | **0.0%** (Toby 2 Acc) vs **0.0%** (Real) vs **6.6%** (Maia-3) (11 parties / 182 pos) |
-| Classical Blunders `<2600` | **1.7%** (Toby 2 Acc) / **1.9%** (Toby 2 Std) vs **2.1%** (Real) (*`toby.tribychess.org.html`*) | **7.5%** (Toby 2 Std) vs **6.3%** (Real) vs **15.3%** (Maia-3) | **6.6%** (Toby 2 Acc) vs **6.1%** (Real) vs **14.9%** (Maia-3) (86 parties / 839 pos) |
-| Classical WDL Calibration *(réf. Toby 1.0 `METHOD.md`)* | Log-loss **0.7157–0.7884**, Gap **7.4 pts** (*Toby 1.0 `METHOD.md` §5.3*) | Log-loss **0.6140**, Mean ES Gap **3.09 pts** | Log-loss **0.6140**, Mean ES Gap **3.08 pts** (n=930) |
-| Online Rapid/Blitz Top-1 *(réf. Toby 1.0 `METHOD.md`)* | Gain quasi nul en ligne (*Toby 1.0 `METHOD.md` §5.1*) | **53.4% [49.9; 57.2]** vs **56.7%** (55 parties / 547 pos) | *Non exécuté en Accurate* |
-| Online Rapid/Blitz Blunders & WDL *(réf. Toby 1.0 `METHOD.md`)* | Blunders **4.1–5.8%**, Log-loss **0.818–0.839** (*Toby 1.0 `METHOD.md` §5.2–5.4*) | Blunders **8.8%** vs **10.6%** (Real) vs **11.7%** (Maia-3) ; Log-loss **0.7313**, Gap **8.34 pts** | *Non exécuté en Accurate* |
+*Comparer vos résultats avec les tableaux/graphiques de **Toby 2.0** (`toby.tribychess.org.html` et `img/toby2_top1_ll.png`, `img/toby2_blunders_2600.png`) et, pour les métriques non publiées sur le site v2 (WDL & en ligne), avec **Toby 1.0** (`docs/METHOD.md` v6 dans `gemini.md`).*
 
-Graphiques générés : [otb_accuracy_ll.png](results/plots/otb_accuracy_ll.png), [otb_blunders.png](results/plots/otb_blunders.png), [online_accuracy_ll.png](results/plots/online_accuracy_ll.png), [online_blunders.png](results/plots/online_blunders.png).
+| Result (table/figure of the study) | Original (source exacte) | Reproduced Standard (CPU, 930 pos) | Reproduced Accurate (RTX 4050, 930 pos) | Comment |
+|---|---|---|---|---|
+| Classical OTB Top-1 (`Toby 2` vs `Maia-3`) | **65.8%** vs **58.7%** (*Toby 2.0 Accurate, tous coups, `img/toby2_top1_ll.png`*) | **63.5% [60.5; 66.6]** vs **50.6%** | **64.8% [61.8; 67.6]** vs **50.6%** | *À commenter* |
+| Classical OTB Log-likelihood (`Toby 2` vs `Maia-3`) | **-0.97** vs **-1.20** (*Toby 2.0 Accurate, `img/toby2_top1_ll.png`*) | **-1.162** vs **-1.438** | **-1.153** vs **-1.438** | *À commenter* |
+| Classical Blunders `2600+` (91 pos) | **0.6%** (Toby 2 Acc) vs **0.6%** (Real) vs **7.1%** (Maia-3) (*`img/toby2_blunders_2600.png`*) | **0.0%** (Toby 2) vs **0.0%** (Real) vs **5.5%** (Maia-3) | **0.0%** (Toby 2) vs **0.0%** (Real) vs **6.6%** (Maia-3) | *À commenter* |
+| Classical Blunders `<2600` (839 pos) | **1.7%** (Toby 2 Acc) / **1.9%** (Toby 2 Std) vs **2.1%** (Real) (*`toby.tribychess.org.html`*) | **7.5%** (Toby 2) vs **6.3%** (Real) vs **15.3%** (Maia-3) | **6.6%** (Toby 2) vs **6.1%** (Real) vs **14.9%** (Maia-3) | *À commenter* |
+| Classical WDL Calibration *(réf. Toby 1.0 `METHOD.md` v6 §4.4)* | Log-loss **0.715**, Gap **0.9 pt** (*Toby 1.0 `METHOD.md` v6 §4.4*) | Log-loss **0.6140**, Gap **3.09 pts** | Log-loss **0.6140**, Gap **3.08 pts** | *À commenter* |
+| Online Rapid/Blitz Top-1 *(réf. Toby 1.0 `METHOD.md` v6 §4.2)* | Rapid **58.3%** vs **57.8%** ; Blitz **58.2%** vs **58.1%** (*§4.2*) | **53.4% [49.9; 57.2]** vs **56.7%** (55 parties / 547 pos) | *Non exécuté* | *À commenter* |
+| Online Rapid/Blitz Blunders & WDL *(réf. Toby 1.0 `METHOD.md` v6 §4.3–4.4)* | Blunders **6.9%** vs **6.7%** (Real) ; WDL **0.713–0.775**, Gap **1.3–3.0 pts** (*§4.3–4.4*) | Blunders **8.8%** vs **10.6%** (Real) vs **11.7%** (Maia-3) ; Gap **8.34 pts** | *Non exécuté* | *À commenter* |
+
+Graphiques générés :
+- Standard : [otb_accuracy_ll.png](results/plots/otb_accuracy_ll.png), [otb_blunders.png](results/plots/otb_blunders.png), [online_accuracy_ll.png](results/plots/online_accuracy_ll.png), [online_blunders.png](results/plots/online_blunders.png)
+- Accurate : [otb_accurate_accuracy_ll.png](results/plots_accurate/otb_accurate_accuracy_ll.png), [otb_accurate_blunders.png](results/plots_accurate/otb_accurate_blunders.png)
 
 ### Deviations and challenges
 
@@ -134,22 +142,23 @@ Here are some of the factors that one could change to obtain a replication proto
 
 | Variability factor | Possible values | Why it is worth considering |
 |---|---|---|
-| `DataSource` | `OTB_Broadcasts`, `OTB_TWIC`, `Online_Lichess` | OTB and online games have very different draw rates and behaviors. |
-| `TimeControl` | `Classical`, `Rapid`, `Blitz` | Toby's gain over Maia-3 is strong in Classical and almost nonexistent in online Blitz. |
-| `ModelArchitecture` | `Maia3_Baseline`, `Toby1_Rule`, `Toby2_Network` | Compares the v1 heuristic, the v2 neural network, and the baseline with no computation. |
-| `EngineProduct` | `Standard_Stockfish`, `Accurate_Leela_GPU` | Tests the real contribution of Leela's search (`lc0`) compared to Stockfish alone. |
-| `HardwareDevice` | `CPU_Only`, `GPU_LowVRAM_2GB`, `GPU_HighVRAM_8GBPlus` | Determines the availability of `Accurate` mode and the GPU non-determinism. |
-| `Seed` | `Seed_42`, `Seed_123` | Measures the sensitivity to the random draw of the 10 positions per game. |
-| `SampleSize` | `Pilot_Sample`, `Full_Sealed_Scale` | Checks the stability of the bootstrap confidence intervals depending on the sample size. |
-| `StockfishNodes` | `SF_100k`, `SF_500k`, `SF_2M` | Tests the sensitivity of blunder detection to the judge's depth. |
-| `Deepening` | `True`, `False` | Evaluates the impact of recursive deepening on WDL calibration. |
+| `DataSource` | `OTB_Broadcasts`, `OTB_TWIC`, `Online_Lichess` | Les parties OTB et en ligne ont des taux de nulles et des comportements très différents. |
+| `TimeControl` | `Classical`, `Rapid`, `Blitz` | Le gain de Toby sur Maia-3 est fort en Classique et quasi nul en Blitz en ligne. |
+| `ModelArchitecture` | `Maia3_Baseline`, `Toby1_Rule`, `Toby2_Network` | Compare l'heuristique v1, le réseau neuronal v2 et la baseline sans calcul. |
+| `EngineProduct` | `Standard_Stockfish`, `Accurate_Leela_GPU` | Teste l'apport réel de la recherche Leela (`lc0`) par rapport à Stockfish seul. |
+| `TobyNetDevice` | `TobyNet_CPU`, `TobyNet_GPU` | Permet de faire tourner `toby2_b.pt` sur CPU tout en réservant le GPU à `lc0`. |
+| `Lc0Device` | `Lc0_None`, `Lc0_GPU_LowVRAM_2GB`, `Lc0_GPU_RTX4050Plus` | Conditionne la disponibilité du mode `Accurate` et le non-déterminisme GPU. |
+| `Seed` | `Seed_42`, `Seed_123` | Mesure la sensibilité au tirage aléatoire des 10 positions par partie. |
+| `SampleSize` | `Pilot_Sample`, `Full_Sealed_Scale` | Vérifie la stabilité des intervalles de confiance bootstrap selon la taille d'échantillon. |
+| `StockfishNodes` | `SF_100k`, `SF_250k`, `SF_500k`, `SF_2M` | Teste la sensibilité de la détection des gaffes à la profondeur du juge. |
+| `Deepening` | `True`, `False` | Évalue l'impact du deepening récursif sur la calibration WDL. |
 
 **Constraints across factors:**
 - `Accurate_Leela_GPU => Classical`
-- `Accurate_Leela_GPU => GPU_HighVRAM_8GBPlus`
+- `Accurate_Leela_GPU => Lc0_GPU_RTX4050Plus`
+- `Standard_Stockfish => Lc0_None`
 - `Toby2_Network => !Toby1_Rule`
 - `OTB_Broadcasts => ClockVerification`
-- `Classical => !Online_Lichess`
 
 ### Feature model of the replication
 

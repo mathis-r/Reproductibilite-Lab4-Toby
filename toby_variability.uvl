@@ -22,11 +22,15 @@ features
 				alternative
 					Standard_Stockfish
 					Accurate_Leela_GPU
-			HardwareDevice
+			TobyNetDevice
 				alternative
-					CPU_Only
-					GPU_LowVRAM_2GB
-					GPU_HighVRAM_8GBPlus
+					TobyNet_CPU
+					TobyNet_GPU
+			Lc0Device
+				alternative
+					Lc0_None
+					Lc0_GPU_LowVRAM_2GB
+					Lc0_GPU_RTX4050Plus
 			PositionSampling
 				mandatory
 					Plies_20_99
@@ -43,6 +47,7 @@ features
 					StockfishNodes
 						alternative
 							SF_100k
+							SF_250k
 							SF_500k
 							SF_2M
 		optional
@@ -52,7 +57,7 @@ features
 
 constraints
 	Accurate_Leela_GPU => Classical
-	Accurate_Leela_GPU => GPU_HighVRAM_8GBPlus
+	Accurate_Leela_GPU => Lc0_GPU_RTX4050Plus
+	Standard_Stockfish => Lc0_None
 	Toby2_Network => !Toby1_Rule
 	OTB_Broadcasts => ClockVerification
-	Classical => !Online_Lichess

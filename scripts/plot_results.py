@@ -33,7 +33,8 @@ def _boot_ci(by_game: dict, fn, n_boot: int = 1000, seed: int = 42):
     return pt, vals[int(0.025 * len(vals))], vals[min(len(vals) - 1, int(0.975 * len(vals)))]
 
 
-def plot_otb_vs_toby2_site(per_pos_path: Path, out_dir: Path):
+def plot_otb_vs_toby2_site(per_pos_path: Path, out_dir: Path, prefix: str = "OTB"):
+    mode_label = "Accurate" if "accurate" in prefix.lower() else "Standard"
     records = [json.loads(l) for l in per_pos_path.read_text(encoding="utf-8").splitlines() if l.strip()]
 
     labels, toby_t1, toby_t1_lo, toby_t1_hi, maia_t1 = [], [], [], [], []
@@ -64,28 +65,29 @@ def plot_otb_vs_toby2_site(per_pos_path: Path, out_dir: Path):
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 5.5))
     x = list(range(len(labels)))
 
-    ax1.errorbar(x, toby_t1, yerr=[toby_t1_lo, toby_t1_hi], marker="o", capsize=4, color="#1f77b4", label="Toby 2.0 Standard (Repro, plies 20-99)")
+    ax1.errorbar(x, toby_t1, yerr=[toby_t1_lo, toby_t1_hi], marker="o", capsize=4, color="#1f77b4", label=f"Toby 2.0 {mode_label} (Repro, plies 20-99)")
     ax1.plot(x, ref_t1, marker="D", linestyle="--", color="#e377c2", label="Toby 2.0 Accurate (Site toby.tribychess.org, all moves)")
     ax1.plot(x, maia_t1, marker="^", linestyle=":", color="#d4a017", label="Maia-3 79M (Repro)")
     ax1.set_xticks(x); ax1.set_xticklabels(labels, rotation=35, ha="right")
     ax1.set_ylabel("Top-1 Accuracy (%)")
-    ax1.set_title("OTB Classical: Top-1 Accuracy vs Toby 2.0 Website")
+    ax1.set_title(f"{prefix}: Top-1 Accuracy vs Toby 2.0 Website")
     ax1.grid(alpha=0.3); ax1.legend(fontsize=8)
 
-    ax2.errorbar(x, toby_ll, yerr=[toby_ll_lo, toby_ll_hi], marker="o", capsize=4, color="#1f77b4", label="Toby 2.0 Standard (Repro, plies 20-99)")
+    ax2.errorbar(x, toby_ll, yerr=[toby_ll_lo, toby_ll_hi], marker="o", capsize=4, color="#1f77b4", label=f"Toby 2.0 {mode_label} (Repro, plies 20-99)")
     ax2.plot(x, ref_ll, marker="D", linestyle="--", color="#e377c2", label="Toby 2.0 Accurate (Site toby.tribychess.org, all moves)")
     ax2.plot(x, maia_ll, marker="^", linestyle=":", color="#d4a017", label="Maia-3 79M (Repro)")
     ax2.set_xticks(x); ax2.set_xticklabels(labels, rotation=35, ha="right")
     ax2.set_ylabel("Mean Log-Likelihood")
-    ax2.set_title("OTB Classical: Log-Likelihood vs Toby 2.0 Website")
+    ax2.set_title(f"{prefix}: Log-Likelihood vs Toby 2.0 Website")
     ax2.grid(alpha=0.3); ax2.legend(fontsize=8)
 
     plt.tight_layout()
-    plt.savefig(out_dir / "otb_accuracy_ll.png", dpi=150)
+    plt.savefig(out_dir / f"{prefix.lower()}_accuracy_ll.png", dpi=150)
     plt.close()
 
 
 def plot_elo_curves_generic(summary: dict, out_dir: Path, prefix: str):
+    mode_label = "Accurate" if "accurate" in prefix.lower() else "Standard"
     bands = [k for k in summary if not k.startswith("_") and k not in ("<2600", "2600+", "All")]
     if not bands:
         return
@@ -101,14 +103,14 @@ def plot_elo_curves_generic(summary: dict, out_dir: Path, prefix: str):
     maia_ll = [summary[b]["maia_ll"][0] for b in bands]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
-    ax1.errorbar(x, toby_t1, yerr=[toby_t1_lo, toby_t1_hi], marker="o", capsize=4, label="Toby 2.0 Standard (Repro)")
+    ax1.errorbar(x, toby_t1, yerr=[toby_t1_lo, toby_t1_hi], marker="o", capsize=4, label=f"Toby 2.0 {mode_label} (Repro)")
     ax1.plot(x, maia_t1, marker="^", linestyle="--", label="Maia-3 79M (Repro)")
     ax1.set_xticks(x); ax1.set_xticklabels(bands, rotation=45, ha="right")
     ax1.set_ylabel("Top-1 Accuracy (%)")
     ax1.set_title(f"{prefix}: Top-1 Move Accuracy by 200-Elo Band")
     ax1.grid(alpha=0.3); ax1.legend(fontsize=8)
 
-    ax2.errorbar(x, toby_ll, yerr=[toby_ll_lo, toby_ll_hi], marker="o", capsize=4, label="Toby 2.0 Standard (Repro)")
+    ax2.errorbar(x, toby_ll, yerr=[toby_ll_lo, toby_ll_hi], marker="o", capsize=4, label=f"Toby 2.0 {mode_label} (Repro)")
     ax2.plot(x, maia_ll, marker="^", linestyle="--", label="Maia-3 79M (Repro)")
     ax2.set_xticks(x); ax2.set_xticklabels(bands, rotation=45, ha="right")
     ax2.set_ylabel("Mean Log-Likelihood")
@@ -121,35 +123,37 @@ def plot_elo_curves_generic(summary: dict, out_dir: Path, prefix: str):
 
 
 def plot_blunders(summary: dict, out_dir: Path, prefix: str):
-    if prefix.upper() == "OTB" and "2600+" in summary and "<2600" in summary:
+    mode_label = "Accurate" if "accurate" in prefix.lower() else "Standard"
+    short_label = "Acc" if mode_label == "Accurate" else "Std"
+    if "OTB" in prefix.upper() and "2600+" in summary and "<2600" in summary:
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))
 
         # 2600+ vs img/toby2_blunders_2600.png
-        cats = ["Real\n(Repro)", "Real\n(Site)", "Toby 2 Std\n(Repro)", "Toby 2 Acc\n(Site)", "Toby 1 Acc\n(Site)", "Maia-3\n(Repro)", "Maia-3\n(Site)"]
+        cats = ["Real\n(Repro)", "Real\n(Site)", f"Toby 2 {short_label}\n(Repro)", "Toby 2 Acc\n(Site)", "Toby 1 Acc\n(Site)", "Maia-3\n(Repro)", "Maia-3\n(Site)"]
         vals = [summary["2600+"]["real_blunder"][0], 0.6, summary["2600+"]["toby_blunder"][0], 0.6, 1.2, summary["2600+"]["maia_blunder"][0], 7.1]
         cols = ["#b0b8c1", "#d0d5dd", "#1f77b4", "#e377c2", "#7c7ce0", "#d4a017", "#e6be5a"]
         bars1 = ax1.bar(range(len(cats)), vals, color=cols)
         ax1.set_xticks(range(len(cats))); ax1.set_xticklabels(cats, fontsize=8)
         ax1.set_ylabel("Blunder Rate (%)")
-        ax1.set_title("OTB Classical 2600+: Blunders vs Toby 2.0 Site")
+        ax1.set_title(f"{prefix} 2600+: Blunders vs Toby 2.0 Site")
         ax1.grid(axis="y", alpha=0.3)
         for b, v in zip(bars1, vals):
             ax1.text(b.get_x() + b.get_width()/2, v + 0.15, f"{v:.1f}%", ha="center", va="bottom", fontsize=8)
 
         # <2600 vs toby.tribychess.org.html
-        cats2 = ["Real\n(Repro)", "Real\n(Site)", "Toby 2 Std\n(Repro)", "Toby 2 Std\n(Site)", "Toby 2 Acc\n(Site)", "Maia-3\n(Repro)"]
+        cats2 = ["Real\n(Repro)", "Real\n(Site)", f"Toby 2 {short_label}\n(Repro)", "Toby 2 Std\n(Site)", "Toby 2 Acc\n(Site)", "Maia-3\n(Repro)"]
         vals2 = [summary["<2600"]["real_blunder"][0], 2.1, summary["<2600"]["toby_blunder"][0], 1.9, 1.7, summary["<2600"]["maia_blunder"][0]]
         cols2 = ["#b0b8c1", "#d0d5dd", "#1f77b4", "#6baed6", "#e377c2", "#d4a017"]
         bars2 = ax2.bar(range(len(cats2)), vals2, color=cols2)
         ax2.set_xticks(range(len(cats2))); ax2.set_xticklabels(cats2, fontsize=8)
         ax2.set_ylabel("Blunder Rate (%)")
-        ax2.set_title("OTB Classical <2600: Blunders vs Toby 2.0 Site")
+        ax2.set_title(f"{prefix} <2600: Blunders vs Toby 2.0 Site")
         ax2.grid(axis="y", alpha=0.3)
         for b, v in zip(bars2, vals2):
             ax2.text(b.get_x() + b.get_width()/2, v + 0.25, f"{v:.1f}%", ha="center", va="bottom", fontsize=8)
 
         plt.tight_layout()
-        plt.savefig(out_dir / "otb_blunders.png", dpi=150)
+        plt.savefig(out_dir / f"{prefix.lower()}_blunders.png", dpi=150)
         plt.close()
         return
 
@@ -160,7 +164,7 @@ def plot_blunders(summary: dict, out_dir: Path, prefix: str):
     x = list(range(len(groups)))
     w = 0.25
     ax.bar([i - w for i in x], [summary[g]["real_blunder"][0] for g in groups], width=w, label="Real Players")
-    ax.bar(x, [summary[g]["toby_blunder"][0] for g in groups], width=w, label="Toby 2.0 Standard")
+    ax.bar(x, [summary[g]["toby_blunder"][0] for g in groups], width=w, label=f"Toby 2.0 {mode_label}")
     ax.bar([i + w for i in x], [summary[g]["maia_blunder"][0] for g in groups], width=w, label="Maia-3 79M")
     ax.set_xticks(x); ax.set_xticklabels(groups)
     ax.set_ylabel("Blunder Rate (% moves with >20 pts ES loss)")
@@ -182,8 +186,8 @@ def main():
     summary = json.loads(args.summary.read_text(encoding="utf-8"))
     per_pos = args.summary.parent / "per_position.jsonl"
 
-    if args.prefix.upper() == "OTB" and per_pos.exists():
-        plot_otb_vs_toby2_site(per_pos, args.out_dir)
+    if "OTB" in args.prefix.upper() and per_pos.exists():
+        plot_otb_vs_toby2_site(per_pos, args.out_dir, args.prefix)
     else:
         plot_elo_curves_generic(summary, args.out_dir, args.prefix)
     plot_blunders(summary, args.out_dir, args.prefix)

@@ -41,7 +41,7 @@ def get_elo_band(elo: int) -> str:
 class TobyUCIWrapper:
     """Persistent UCI driver for Toby 2.0."""
 
-    def __init__(self, deepening: bool = False):
+    def __init__(self, product: str = "Standard", network_device: str = "CPU", deepening: bool = False):
         self.proc = subprocess.Popen(
             [str(TOBY_BIN)],
             cwd=str(TOBY_DIR),
@@ -53,8 +53,8 @@ class TobyUCIWrapper:
         )
         self._send("uci")
         self._wait_for("uciok")
-        self._send("setoption name Toby 2 Product value Standard")
-        self._send("setoption name Network Device value CPU")
+        self._send(f"setoption name Toby 2 Product value {product}")
+        self._send(f"setoption name Network Device value {network_device}")
         self._send("setoption name Display value Full")
         self._send("setoption name MultiPV value 500")
         self._send(f"setoption name Deepening value {'true' if deepening else 'false'}")
@@ -240,7 +240,8 @@ def compute_summary(records: list[dict], n_boot: int = 1000) -> dict:
     for r in records:
         band = get_elo_band(r["player_elo"])
         groups[band][r["game_id"]].append(r)
-        groups["<2600" if r["player_elo"] < 2600 else "2600+"][r["game_id"]].append(r)
+        if r["player_elo"] < 2600:
+            groups["<2600"][r["game_id"]].append(r)
         groups["All"][r["game_id"]].append(r)
 
     def m_acc(key):
@@ -332,6 +333,9 @@ def main():
     parser.add_argument("--per-band-games", type=int, default=15, help="0 for all games")
     parser.add_argument("--max-games", type=int, default=0, help="0 for no global cap")
     parser.add_argument("--sf-nodes", type=int, default=2_000_000)
+    parser.add_argument("--product", type=str, default="Standard", choices=["Standard", "Accurate"])
+    parser.add_argument("--network-device", type=str, default="CPU", choices=["Auto", "CPU", "GPU"])
+    parser.add_argument("--maia-device", type=str, default="cpu", choices=["cpu", "cuda"])
     parser.add_argument("--n-boot", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
@@ -354,8 +358,8 @@ def main():
 
     if todo:
         rng = random.Random(args.seed)
-        toby = TobyUCIWrapper(deepening=False)
-        maia = Maia3Evaluator(device="cpu")
+        toby = TobyUCIWrapper(product=args.product, network_device=args.network_device, deepening=False)
+        maia = Maia3Evaluator(device=args.maia_device)
         sf = chess.engine.SimpleEngine.popen_uci(str(STOCKFISH_BIN))
         sf.configure({"Threads": 4})
 
