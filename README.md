@@ -160,10 +160,6 @@ Graphiques générés : [otb_accuracy_ll.png](results/plots/otb_accuracy_ll.png)
 
 ## Conclusion
 
-## Conclusion
-
-## Conclusion
-
 **Reproducibility assessment.** The study of Toby is **partially reproducible**. The qualitative trends are confirmed, but the absolute values of some metrics are not.
 
 - **Confirmed:** in classical OTB play, Toby 2 predicts human moves better than Maia-3 (Top-1 of 63.5% in Standard and 64.8% in Accurate, versus 50.6%; log-likelihood of -1.16 and -1.15 versus -1.44). The original Top-1 (65.8%) falls within our confidence intervals. Online, Toby's advantage over Maia-3 disappears (53.4% versus 56.7%, a non-significant difference), as the author reports.
