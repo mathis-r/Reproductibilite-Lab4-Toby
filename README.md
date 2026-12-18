@@ -160,8 +160,29 @@ Graphiques générés : [otb_accuracy_ll.png](results/plots/otb_accuracy_ll.png)
 
 ## Conclusion
 
-- *À compléter avec vos propres mots (bilan reproductibilité, limites, prochaines étapes comme l'exécution du mode Accurate sur GPU ≥ 8 Go).*
+## Conclusion
 
+**Bilan de la reproductibilité.** L'étude de Toby est **partiellement reproductible**. Les tendances qualitatives sont confirmées, mais pas les valeurs absolues de toutes les métriques.
+
+- **Confirmé :** en classique OTB, Toby 2 prédit mieux les coups humains que Maia-3 (Top-1 de 63,5 % en Standard et 64,8 % en Accurate, contre 50,6 % ; log-likelihood de -1,16 et -1,15 contre -1,44). Le Top-1 de l'original (65,8 %) est dans nos intervalles de confiance. Toby reste aussi proche des vrais joueurs sur les gaffes (6,6 % à 7,5 % contre 6,1 % à 6,3 % pour le réel), alors que Maia-3 en fait environ deux fois plus (15 %). En ligne, le gain de Toby sur Maia-3 disparaît (53,4 % contre 56,7 %, écart non significatif), comme l'annonce l'auteur.
+- **Reproduit qualitativement, écart sur les valeurs absolues :** Toby reste proche des vrais joueurs sur les gaffes (6,6 % à 7,5 % contre 6,1 % à 6,3 % pour <2600), alors que Maia-3 en fait environ deux fois plus (15 %). En revanche, nos taux absolus sont 3 à 4 fois plus élevés que ceux publiés (1,7 % à 1,9 % pour Toby, 2,1 % pour le réel), y compris pour les vrais joueurs. Comme l'écart touche aussi le réel, il vient probablement de notre mesure plutôt que de Toby : évaluation limitée aux demi-coups 20 à 99 (sans les ouvertures), définition ou seuil de gaffe, budget du juge Stockfish (250k nœuds). Nous ne l'avons pas testé.
+- **Écart Standard vs Accurate :** environ 1,3 point de Top-1, dans la zone d'incertitude. Nos données ne permettent pas de conclure que le mode Accurate apporte un gain mesurable, et deux exécutions sur les mêmes positions donnent déjà environ 1 point d'écart pour Toby.
+
+**Limites.**
+- Le jeu de test scellé de l'auteur n'est pas disponible. Notre jeu (parties du 30 novembre 2026) n'a pas la même population, et nous supposons l'absence de fuite d'entraînement sans pouvoir la démontrer.
+- L'échantillon est petit (93 parties OTB, 55 en ligne, 10 positions par partie) : les intervalles sont larges, et les tranches 2600+ (11 parties) ou par niveau en ligne ne permettent pas de conclure.
+- Nous évaluons les demi-coups 20 à 99, alors que l'original évalue tous les coups. Les valeurs absolues de Top-1 et de log-likelihood ne sont donc pas strictement comparables.
+- La comparaison WDL et en ligne se fait avec Toby 1.0 (`METHOD.md`), faute de données publiées pour Toby 2, ce qui limite la portée de ces lignes.
+- Le mode Accurate n'a pas été exécuté sur les données en ligne, et la variabilité n'a été mesurée que sur deux passes.
+
+**Prochaines étapes.**
+- Mesurer la variabilité sur plusieurs graines et plusieurs exécutions, avec des intervalles de confiance pour Maia-3 et le log-likelihood.
+- Faire varier le budget du juge Stockfish (250k, 500k, 2M nœuds) pour vérifier si l'écart sur les gaffes s'explique par la mesure.
+- Évaluer tous les coups, ouvertures comprises, et agrandir l'échantillon (idéalement les 2 201 parties prévues).
+- Exécuter le mode Accurate sur les données en ligne et sur un GPU d'au moins 8 Go.
+- Contacter l'auteur pour obtenir la date limite d'entraînement de Toby 2 et la définition exacte d'une gaffe.
+
+  
 ## AI usage statement
 
 *Steps 1 and 2 are AI-free. From Step 3 on, declare each usage.*
