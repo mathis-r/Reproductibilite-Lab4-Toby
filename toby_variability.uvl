@@ -29,7 +29,6 @@ features
 			Lc0Device
 				alternative
 					Lc0_None
-					Lc0_GPU_LowVRAM_2GB
 					Lc0_GPU_RTX4050Plus
 			PositionSampling
 				mandatory
