@@ -112,9 +112,16 @@ Graphiques générés : [otb_accuracy_ll.png](results/plots/otb_accuracy_ll.png)
 
 ### Deviations and challenges
 
-- **Hardware / GPU (`Accurate` indisponible sur MX350) :** Le binaire `lc0` embarqué requiert `libcublas.so.12`/`libcudart.so.12` (absents du `LD_LIBRARY_PATH` système sous CUDA 13) et le réseau `BT3-768x15x24h` (~2,6 Go VRAM) dépasse les 2 Go de la MX350, provoquant un repli sur `Toby 2 Standard`. De plus, PyTorch `2.12+cu130` ne supporte plus `sm_61` (Pascal), imposant l'exécution de `Maia-3` sur CPU.
-- **Données scellées privées :** We do not use the same games for testing as the author's.
-- **Échantillonnage et temps de calcul :** On a échantilloné le jeu de données test pour pouvoir gagner du temps de calcul.
+#### Hardware / GPU (`Accurate` unavailable on the MX350)
+- The bundled `lc0` binary requires `libcublas.so.12` and `libcudart.so.12`, which are absent from the system `LD_LIBRARY_PATH` under CUDA 13.
+- The `BT3-768x15x24h` network (~2.6 GB of VRAM) exceeds the 2 GB of the MX350, which causes a fallback to `Toby 2 Standard`.
+- In addition, PyTorch `2.12+cu130` no longer supports `sm_61` (Pascal), so `Maia-3` has to run on CPU.
+
+#### Private sealed data
+- We do not use the same games for testing as the author: the author's private sealed test set is not available, so the test set was rebuilt from public data.
+
+#### Sampling and computation time
+- The test dataset was sampled to reduce computation time
 
 ### Is the original study reproducible?
 
